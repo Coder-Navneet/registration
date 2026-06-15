@@ -1,11 +1,13 @@
 <?php
 $success = 0;
 $user = 0;
+$Invalid = 0;
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     include "conn.php";
     $username = $_POST['username'];
     $password = $_POST['password'];
+    $cpassword = $_POST['cpassword'];
 
     // $sql = "INSERT INTO users (username,password) VALUES  ('$username' , '$password')";
 
@@ -26,15 +28,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             // echo "user alerdy exist";
             $user = 1;
         } else {
-            $sql = "INSERT INTO users (username,password) VALUES  ('$username' , '$password')";
-            $result = mysqli_query($conn, $sql);
+            if ($password === $cpassword) {
+                $sql = "INSERT INTO users (username,password) VALUES  ('$username' , '$password')";
+                $result = mysqli_query($conn, $sql);
 
-            if ($result) {
-                // echo "Signup Successfuly";
-                $success  = 1;
-                header('location:login.php');
-            } else {
-                die(mysqli_error($conn));
+                if ($result) {
+                    // echo "Signup Successfuly";
+                    $success  = 1;
+                    header('location:login.php');
+                } else {
+                    die(mysqli_error($conn));
+                }
+            }else{
+                // echo "Invalid";
+                $Invalid = 1 ;
             }
         }
     }
@@ -61,12 +68,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>';
     }
+    if ($Invalid) {
+        echo '<div class="alert alert-danger alert-dismissible fade show" role="alert">
+  <strong>Error</strong> Invalid credentials.
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>';
+    }
     if ($success) {
-      echo '<div class="alert alert-success alert-dismissible fade show" role="alert">
+        echo '<div class="alert alert-success alert-dismissible fade show" role="alert">
   <strong>Susccessfluy </strong> You are Sing up .
   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 </div>';
     }
+    
 
     ?>
     <h1 class="text-center mt-5">Sign up page</h1>
@@ -79,6 +93,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
                 <input type="password" class="form-control" name="password">
+            </div>
+            <div class="mb-3">
+                <label for="cpassword" class="form-label">Confirm Password</label>
+                <input type="password" class="form-control" name="cpassword">
             </div>
             <button type="submit" class="btn btn-primary w-100" name="signup">Sign up </button>
         </form>
